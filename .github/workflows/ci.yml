@@ -1,0 +1,36 @@
+name: CI - Build e Testes .NET 9
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restaurar dependências
+        run: dotnet restore src/UnitTestingTutorial.slnx
+
+      - name: Build do projeto
+        run: dotnet build src/UnitTestingTutorial.slnx --no-restore --configuration Release
+
+      - name: Executar Testes e Coletar Cobertura
+        run: dotnet test src/UnitTestingTutorial.slnx --no-build --configuration Release --collect:"XPlat Code Coverage" --results-directory ./TestResults
+
+      - name: Publicar Artefato de Cobertura
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cobertura-cobertura-xml
+          path: TestResults/**/coverage.cobertura.xml
